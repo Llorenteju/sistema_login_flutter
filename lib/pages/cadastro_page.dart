@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../dados_mock.dart';
 
 class CadastroPage extends StatefulWidget {
   const CadastroPage({super.key});
@@ -16,7 +17,58 @@ class _CadastroPageState extends State<CadastroPage> {
   bool esconderSenha = true;
   bool esconderConfirmaSenha = true;
 
-  @override
+  void mostrarMensagem(String mensagem){
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(mensagem))
+    );
+  }
+  void cadastrar(){
+      String nome = nomeController.text.trim();
+      String email = emailController.text.trim();
+      String senha = senhaController.text;
+      String confirmaSenha = confirmaSenhaController.text;
+
+      if(nome.isEmpty || email.isEmpty || senha.isEmpty || confirmaSenha.isEmpty){
+        mostrarMensagem("Preencha todos os campos.");
+        return;
+      }
+       if(!email.contains('@')){
+        mostrarMensagem('Digite um e-mail válido');
+        return;
+       }
+
+       if(senha.length < 4){
+        mostrarMensagem('A senha deve possuir pelo menos'+'4caracteres');
+       }
+
+       if(senha!= confirmaSenha){
+        mostrarMensagem('As senhas não são iguais.');
+        return;
+       }
+       bool emailExiste = false;
+
+      for(var usuario in usuarios){
+        if(usuario['email']== email){
+        emailExiste = true;
+        break;
+      }
+  }
+  if (emailExiste){
+    mostrarMensagem('Já existe um usuário com esse e-mail');
+    return;
+  }
+
+  usuarios.add(
+    {
+    'nome': nome,
+    'email': email,
+    'senha': senha
+  }
+  );
+  mostrarMensagem('Usuário cadastrado com sucesso');
+  Navigator.pop(context);
+  }
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Criar Usuário'), centerTitle: true),
@@ -107,9 +159,31 @@ class _CadastroPageState extends State<CadastroPage> {
                 ),
               ),
             ),
+
+
+            const SizedBox (height: 25,),
+
+            ElevatedButton.icon(
+              onPressed: cadastrar,
+              icon: const Icon(Icons.person_add),
+              label: const Text('Cadastrar'),
+            ),
+
+            const SizedBox(height: 10,),
+
+            OutlinedButton(
+              onPressed:(){
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Voltar para o Login'
+              )
+            )
           ],
         ),
       ),
     );
   }
 }
+
+

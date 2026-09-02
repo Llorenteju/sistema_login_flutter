@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sistema_login/dados_mock.dart';
-import 'package:sistema_login/pages/home_page.dart'; //import './home_page.dart'
-import 'cadastro_page.dart';
+import 'package:sistema_login/pages/home_page.dart';
+import 'package:sistema_login/services/api_service.dart';
+import './cadastro_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -11,13 +12,13 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  //variáveis
   final TextEditingController emailController = TextEditingController();
   final TextEditingController senhaController = TextEditingController();
-  //variável: true = esconde a senha | false = mostra a senha
+
   bool esconderSenha = true;
 
-  void entrar() {
+  // void entrar(){
+  Future<void> entrar() async {
     String email = emailController.text.trim();
     String senha = senhaController.text;
 
@@ -28,19 +29,27 @@ class _LoginPageState extends State<LoginPage> {
 
     Map<String, String>? usuarioEncontrado;
 
-    for (var usuario in usuarios) {
-      if (usuario['email'] == email && usuario['senha'] == senha) {
-        usuarioEncontrado = usuario;
-        break;
-      }
-    }
+    // for(var usuario in usuarios){
+    //   if(usuario['email'] == email &&
+    //     usuario['senha'] == senha ){
+    //       usuarioEncontrado = usuario;
+    //       break;
+    //     }
+    // }
 
-    if (usuarioEncontrado == null) {
-      mostrarMensagem('E-mail ou senha incorreta');
+    final resultado = await ApiService.login(email: email, senha: senha);
+
+    if (resultado['sucesso'] == false) {
+      mostrarMensagem('Email ou senha incorreta');
       return;
     }
 
-    String nome = usuarioEncontrado['nome'] ?? 'Usuário';
+    final dados = resultado['dados'];
+
+    final usuario = dados['usuario'];
+
+    String nome = usuario['nome'] ?? 'Usuário';
+    String EmailUsuario = usuario['email'] ?? email;
 
     Navigator.pushReplacement(
       context,
@@ -68,12 +77,11 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Login'), centerTitle: true),
       body: SingleChildScrollView(
-        //rolagem da página
         padding: EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 20), //espaço
+            const SizedBox(height: 20),
 
             const Icon(Icons.account_circle, size: 100),
 
@@ -135,6 +143,8 @@ class _LoginPageState extends State<LoginPage> {
               icon: const Icon(Icons.login),
               label: const Text("Entrar"),
             ),
+
+            const SizedBox(height: 10),
 
             OutlinedButton.icon(
               onPressed: abrirCadastro,
